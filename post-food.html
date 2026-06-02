@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Food Post Karo — AnnSeva</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--saffron:#E8601A;--green:#1A6B3C;--cream:#FDF8F0;--warm:#FAF0DC;--ink:#1C1208;--muted:#7A6E62;--border:#E5D9C5;--error:#DC2626;--success:#16A34A}
+body{background:var(--cream);color:var(--ink);font-family:'Outfit',sans-serif;min-height:100vh}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 6vw;display:flex;align-items:center;justify-content:space-between;background:rgba(253,248,240,0.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:34px;height:34px;background:var(--saffron);border-radius:8px;display:grid;place-items:center;font-size:1.1rem;transform:rotate(-6deg)}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:var(--ink)}
+.nav-back{text-decoration:none;color:var(--muted);font-size:0.85rem;font-weight:500;display:flex;align-items:center;gap:6px;transition:color 0.2s}
+.nav-back:hover{color:var(--saffron)}
+
+.page-hero{padding:7rem 6vw 3rem;background:linear-gradient(135deg,var(--warm),var(--cream));border-bottom:1px solid var(--border)}
+.page-hero .label{font-size:0.72rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--saffron);margin-bottom:0.8rem}
+.page-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,4vw,3.5rem);font-weight:300;line-height:1.15;letter-spacing:-0.02em;margin-bottom:0.8rem}
+.page-hero h1 em{font-style:italic;color:var(--saffron)}
+.page-hero p{color:var(--muted);font-size:0.95rem;font-weight:300;line-height:1.7}
+
+.form-wrap{max-width:760px;margin:0 auto;padding:3rem 6vw 6rem}
+
+.form-section{margin-bottom:2.5rem}
+.form-section-title{font-size:0.72rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem;padding-bottom:0.7rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.form-section-title span{font-size:1rem}
+
+.field{margin-bottom:1.4rem}
+.field label{display:block;font-size:0.82rem;font-weight:500;color:var(--ink);margin-bottom:0.5rem}
+.field label .req{color:var(--saffron)}
+.field input,.field textarea,.field select{width:100%;padding:0.85rem 1rem;border:1.5px solid var(--border);border-radius:12px;font-family:'Outfit',sans-serif;font-size:0.9rem;color:var(--ink);background:#fff;transition:border-color 0.2s,box-shadow 0.2s;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(232,96,26,0.1)}
+.field textarea{resize:vertical;min-height:100px}
+.field .hint{font-size:0.75rem;color:var(--muted);margin-top:4px}
+.field .error-msg{font-size:0.75rem;color:var(--error);margin-top:4px;display:none}
+.field.has-error input,.field.has-error textarea,.field.has-error select{border-color:var(--error)}
+.field.has-error .error-msg{display:block}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+.food-type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-top:0.5rem}
+.food-chip{position:relative}
+.food-chip input[type=checkbox]{position:absolute;opacity:0;width:0;height:0}
+.food-chip label{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0.9rem 0.5rem;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;background:#fff;font-size:0.78rem;font-weight:500;text-align:center}
+.food-chip label .ico{font-size:1.4rem}
+.food-chip input:checked + label{border-color:var(--saffron);background:rgba(232,96,26,0.06);color:var(--saffron)}
+
+.photo-upload{border:2px dashed var(--border);border-radius:16px;padding:2rem;text-align:center;cursor:pointer;transition:all 0.2s;background:#fff}
+.photo-upload:hover{border-color:var(--saffron);background:rgba(232,96,26,0.03)}
+.photo-upload .icon{font-size:2rem;margin-bottom:0.5rem}
+.photo-upload p{font-size:0.85rem;color:var(--muted)}
+.photo-upload strong{color:var(--saffron)}
+.photo-upload input{display:none}
+#photo-preview{display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1rem}
+.photo-thumb{width:80px;height:80px;border-radius:10px;object-fit:cover;border:1.5px solid var(--border)}
+
+.location-btn{display:flex;align-items:center;gap:8px;padding:0.75rem 1.2rem;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:500;color:var(--green);cursor:pointer;transition:all 0.2s;margin-bottom:0.8rem}
+.location-btn:hover{border-color:var(--green);background:var(--green);color:#fff}
+#location-status{font-size:0.78rem;color:var(--green);display:none;align-items:center;gap:6px;margin-bottom:0.8rem}
+
+.expiry-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem}
+.expiry-chip{position:relative}
+.expiry-chip input[type=radio]{position:absolute;opacity:0}
+.expiry-chip label{display:block;padding:0.7rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;text-align:center;font-size:0.82rem;font-weight:500;transition:all 0.2s;background:#fff}
+.expiry-chip input:checked + label{border-color:var(--saffron);background:rgba(232,96,26,0.06);color:var(--saffron)}
+
+.submit-btn{width:100%;padding:1.1rem;background:var(--saffron);color:#fff;border:none;border-radius:14px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2rem}
+.submit-btn:hover{background:#C9521A;transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,96,26,0.35)}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+
+.success-screen{display:none;text-align:center;padding:4rem 2rem}
+.success-screen .icon{font-size:4rem;margin-bottom:1.5rem;animation:bounce 0.6s ease}
+.success-screen h2{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;margin-bottom:1rem;color:var(--green)}
+.success-screen p{color:var(--muted);line-height:1.7;margin-bottom:2rem}
+.success-screen a{display:inline-flex;align-items:center;gap:8px;padding:0.85rem 2rem;background:var(--saffron);color:#fff;border-radius:50px;text-decoration:none;font-weight:500}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media(max-width:600px){.field-row{grid-template-columns:1fr}.food-type-grid{grid-template-columns:repeat(2,1fr)}.expiry-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo"><div class="logo-mark">🍱</div><div class="logo-text">AnnSeva</div></a>
+  <a href="index.html" class="nav-back">← Wapas Jao</a>
+</nav>
+
+<div class="page-hero">
+  <div class="label">For Wedding Organizers</div>
+  <h1>Apna <em>Bacha Hua Khana</em><br/>Post Karo</h1>
+  <p>2 minute mein form bharo — nearby NGOs ko turant notification milegi aur vo contact karengi.</p>
+</div>
+
+<div class="form-wrap">
+  <form id="foodForm">
+
+    <div class="form-section">
+      <div class="form-section-title"><span>🍛</span> Khane Ki Jaankari</div>
+      <div class="field">
+        <label>Listing ka Title <span class="req">*</span></label>
+        <input type="text" id="title" placeholder="e.g. Biryani + Dal Makhani + Gulab Jamun" required/>
+        <div class="error-msg">Title zaroori hai</div>
+      </div>
+      <div class="field">
+        <label>Khane Ka Description</label>
+        <textarea id="description" placeholder="Kya kya dishes hain, kitna approximately hai, fresh hai ya packed — kuch bhi relevant..."></textarea>
+      </div>
+      <div class="field">
+        <label>Kitna Khana Hai <span class="req">*</span></label>
+        <input type="text" id="quantity" placeholder="e.g. ~200 plates, 50kg, 10 degchis" required/>
+        <div class="error-msg">Quantity zaroori hai</div>
+      </div>
+      <div class="field">
+        <label>Khane Ka Type <span class="req">*</span></label>
+        <div class="food-type-grid">
+          <div class="food-chip"><input type="checkbox" id="ft1" name="food_type" value="Veg"/><label for="ft1"><span class="ico">🥗</span>Veg</label></div>
+          <div class="food-chip"><input type="checkbox" id="ft2" name="food_type" value="Non-Veg"/><label for="ft2"><span class="ico">🍗</span>Non-Veg</label></div>
+          <div class="food-chip"><input type="checkbox" id="ft3" name="food_type" value="Sweets"/><label for="ft3"><span class="ico">🍮</span>Sweets</label></div>
+          <div class="food-chip"><input type="checkbox" id="ft4" name="food_type" value="Snacks"/><label for="ft4"><span class="ico">🥙</span>Snacks</label></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Food Ki Photo (Optional)</label>
+        <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+          <div class="icon">📸</div>
+          <p><strong>Click karke photo upload karo</strong></p>
+          <p>PNG, JPG — max 5MB</p>
+          <input type="file" id="photoInput" accept="image/*" multiple onchange="previewPhotos(this)"/>
+        </div>
+        <div id="photo-preview"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><span>📍</span> Location</div>
+      <button type="button" class="location-btn" onclick="getLocation()">📍 GPS se Location Capture Karo</button>
+      <div id="location-status">✅ Location capture ho gayi!</div>
+      <input type="hidden" id="lat"/><input type="hidden" id="lon"/>
+      <div class="field">
+        <label>Venue / Area Name <span class="req">*</span></label>
+        <input type="text" id="location_name" placeholder="e.g. Sharma Farms, Rohini, Delhi" required/>
+        <div class="error-msg">Location zaroori hai</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><span>⏰</span> Kitne Time Tak Available</div>
+      <div class="expiry-grid">
+        <div class="expiry-chip"><input type="radio" name="expiry" id="e1" value="1"/><label for="e1">1 Hour</label></div>
+        <div class="expiry-chip"><input type="radio" name="expiry" id="e2" value="2" checked/><label for="e2">2 Hours</label></div>
+        <div class="expiry-chip"><input type="radio" name="expiry" id="e3" value="4"/><label for="e3">4 Hours</label></div>
+        <div class="expiry-chip"><input type="radio" name="expiry" id="e4" value="6"/><label for="e4">6 Hours</label></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title"><span>👤</span> Contact Details</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Aapka Naam <span class="req">*</span></label>
+          <input type="text" id="contact_name" placeholder="e.g. Rahul Sharma" required/>
+          <div class="error-msg">Naam zaroori hai</div>
+        </div>
+        <div class="field">
+          <label>Phone Number <span class="req">*</span></label>
+          <input type="tel" id="contact_phone" placeholder="e.g. 9876543210" required/>
+          <div class="error-msg">Phone zaroori hai</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Event Ka Naam (Optional)</label>
+        <input type="text" id="event_name" placeholder="e.g. Sharma-Gupta Wedding"/>
+        <div class="hint">NGOs ko context milega</div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">
+      <span>🍛</span> Food Listing Post Karo
+    </button>
+  </form>
+
+  <div class="success-screen" id="successScreen">
+    <div class="icon">🎉</div>
+    <h2>Listing Post Ho Gayi!</h2>
+    <p>Aapki food listing live ho gayi hai. Nearby NGOs ko notification mil gayi hogi — vo jald hi contact karengi.<br/><br/>Aapka ye kadam hazaron logon ki zindagi mein ek waqt ka khana laayega. Shukriya! 🙏</p>
+    <a href="index.html">← Home Pe Wapas Jao</a>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://xrhsajnkwpcyjgbcpfaa.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyaHNham5rd3BjeWpnYmNwZmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NTkyNjEsImV4cCI6MjA5NTUzNTI2MX0.oBIir3Mctxzh3Ib7oUaCsTzZeQ5moMs-x8qmyZNxXoc';
+
+function previewPhotos(input){
+  const preview=document.getElementById('photo-preview');
+  preview.innerHTML='';
+  Array.from(input.files).forEach(f=>{
+    const url=URL.createObjectURL(f);
+    const img=document.createElement('img');
+    img.src=url;img.className='photo-thumb';
+    preview.appendChild(img);
+  });
+}
+
+function getLocation(){
+  if(!navigator.geolocation){alert('GPS supported nahi hai');return;}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('lat').value=pos.coords.latitude;
+    document.getElementById('lon').value=pos.coords.longitude;
+    const s=document.getElementById('location-status');
+    s.style.display='flex';
+  },()=>alert('Location access denied. Manually enter karo.'));
+}
+
+document.getElementById('foodForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.innerHTML='<span>⏳</span> Post Ho Raha Hai...';
+
+  const foodTypes=[...document.querySelectorAll('input[name=food_type]:checked')].map(c=>c.value).join(', ');
+  const expiryHrs=document.querySelector('input[name=expiry]:checked')?.value||2;
+  const expiryTime=new Date(Date.now()+expiryHrs*3600000).toISOString();
+
+  const data={
+    title:document.getElementById('title').value,
+    description:document.getElementById('description').value+(foodTypes?` | Types: ${foodTypes}`:''),
+    quantity:document.getElementById('quantity').value,
+    location_name:document.getElementById('location_name').value,
+    lat:parseFloat(document.getElementById('lat').value)||null,
+    lon:parseFloat(document.getElementById('lon').value)||null,
+    expiry_time:expiryTime,
+    contact_name:document.getElementById('contact_name').value,
+    contact_phone:document.getElementById('contact_phone').value,
+    status:'available'
+  };
+
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/food_listings`,{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'},
+      body:JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error(await r.text());
+    document.getElementById('foodForm').style.display='none';
+    document.getElementById('successScreen').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(err){
+    alert('Error: '+err.message);
+    btn.disabled=false;btn.innerHTML='<span>🍛</span> Food Listing Post Karo';
+  }
+});
+</script>
+</body>
+</html>

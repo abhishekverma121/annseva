@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Food Dhundho — AnnSeva</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--saffron:#E8601A;--green:#1A6B3C;--cream:#FDF8F0;--warm:#FAF0DC;--ink:#1C1208;--muted:#7A6E62;--border:#E5D9C5}
+body{background:var(--cream);color:var(--ink);font-family:'Outfit',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+nav{padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(253,248,240,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);flex-shrink:0;z-index:200}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:var(--saffron);border-radius:8px;display:grid;place-items:center;font-size:1rem;transform:rotate(-6deg)}
+.logo-text{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--ink)}
+.nav-right{display:flex;gap:1rem;align-items:center}
+.nav-right a{text-decoration:none;font-size:0.82rem;font-weight:500;color:var(--muted);transition:color 0.2s}
+.nav-right a:hover{color:var(--saffron)}
+.btn-sm{background:var(--saffron);color:#fff!important;padding:0.45rem 1rem;border-radius:50px}
+
+.main-layout{flex:1;display:grid;grid-template-columns:380px 1fr;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-top{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.sidebar-top h2{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;margin-bottom:0.8rem}
+.search-box{position:relative}
+.search-box input{width:100%;padding:0.7rem 1rem 0.7rem 2.4rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;font-size:0.85rem;outline:none;transition:border-color 0.2s}
+.search-box input:focus{border-color:var(--saffron)}
+.search-box::before{content:'🔍';position:absolute;left:0.7rem;top:50%;transform:translateY(-50%);font-size:0.85rem}
+.filter-row{display:flex;gap:0.5rem;margin-top:0.8rem;flex-wrap:wrap}
+.filter-chip{padding:0.35rem 0.8rem;border:1.5px solid var(--border);border-radius:50px;font-size:0.72rem;font-weight:500;cursor:pointer;transition:all 0.2s;background:#fff}
+.filter-chip.active{border-color:var(--saffron);background:rgba(232,96,26,0.08);color:var(--saffron)}
+.filter-chip:hover{border-color:var(--saffron)}
+
+.listings{flex:1;overflow-y:auto;padding:1rem}
+.listing-card{background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:1.1rem;margin-bottom:0.8rem;cursor:pointer;transition:all 0.25s;position:relative}
+.listing-card:hover,.listing-card.active{border-color:var(--saffron);box-shadow:0 4px 16px rgba(232,96,26,0.12);transform:translateX(3px)}
+.listing-card .status-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.62rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px}
+.status-available{color:var(--green)}.status-collected{color:var(--muted)}.status-expired{color:#DC2626}
+.status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-available{background:#22C55E;animation:blink 2s infinite}.dot-collected{background:var(--muted)}.dot-expired{background:#DC2626}
+.listing-card h4{font-size:0.92rem;font-weight:600;margin-bottom:3px;color:var(--ink)}
+.listing-card .loc{font-size:0.75rem;color:var(--muted);margin-bottom:6px}
+.listing-card .meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta-tag{font-size:0.68rem;font-weight:500;color:var(--muted);background:rgba(229,217,197,0.4);padding:2px 8px;border-radius:50px}
+.listing-card .timer{position:absolute;top:1rem;right:1rem;font-size:0.7rem;font-weight:600;color:var(--saffron)}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:0.85rem}
+.empty-state .ico{font-size:2.5rem;margin-bottom:0.8rem}
+.loading{text-align:center;padding:2rem;color:var(--muted);font-size:0.85rem}
+
+/* MAP */
+#map{flex:1;z-index:1}
+
+/* DETAIL PANEL */
+.detail-panel{position:absolute;bottom:0;left:380px;right:0;background:#fff;border-top:1px solid var(--border);padding:1.4rem 2rem;transform:translateY(100%);transition:transform 0.35s cubic-bezier(0.34,1.1,0.64,1);z-index:100;max-height:55vh;overflow-y:auto}
+.detail-panel.open{transform:translateY(0)}
+.detail-close{position:absolute;top:1rem;right:1.5rem;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
+.detail-panel h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;margin-bottom:4px}
+.detail-panel .dl{font-size:0.82rem;color:var(--muted);margin-bottom:1rem}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.2rem}
+.detail-box{background:var(--warm);border-radius:10px;padding:0.8rem;text-align:center}
+.detail-box .val{font-weight:600;font-size:0.9rem;color:var(--ink)}
+.detail-box .key{font-size:0.7rem;color:var(--muted);margin-top:2px}
+.contact-btn{display:inline-flex;align-items:center;gap:8px;padding:0.85rem 2rem;background:var(--green);color:#fff;border:none;border-radius:50px;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.25s;text-decoration:none}
+.contact-btn:hover{background:#145530;transform:translateY(-2px)}
+.request-btn{display:inline-flex;align-items:center;gap:8px;padding:0.85rem 2rem;background:var(--saffron);color:#fff;border:none;border-radius:50px;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.25s;margin-left:0.8rem}
+.request-btn:hover{background:#C9521A;transform:translateY(-2px)}
+
+/* CONTACT MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,18,8,0.5);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;padding:2rem;max-width:440px;width:100%;animation:modalIn 0.3s ease}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;margin-bottom:0.4rem}
+.modal p{font-size:0.85rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6}
+.modal .field{margin-bottom:1rem}
+.modal .field label{display:block;font-size:0.8rem;font-weight:500;margin-bottom:0.4rem}
+.modal .field input,.modal .field textarea{width:100%;padding:0.75rem 1rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;font-size:0.85rem;outline:none;transition:border-color 0.2s}
+.modal .field input:focus,.modal .field textarea:focus{border-color:var(--saffron)}
+.modal .field textarea{resize:vertical;min-height:80px}
+.modal-btns{display:flex;gap:0.8rem;margin-top:1.5rem}
+.modal-submit{flex:1;padding:0.85rem;background:var(--saffron);color:#fff;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:background 0.2s}
+.modal-submit:hover{background:#C9521A}
+.modal-cancel{padding:0.85rem 1.2rem;background:none;border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:0.85rem;color:var(--muted)}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@media(max-width:768px){.main-layout{grid-template-columns:1fr}.detail-panel{left:0}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo"><div class="logo-mark">🍱</div><div class="logo-text">AnnSeva</div></a>
+  <div class="nav-right">
+    <a href="index.html">Home</a>
+    <a href="register-ngo.html">NGO Register</a>
+    <a href="post-food.html" class="btn-sm">+ Food Post Karo</a>
+  </div>
+</nav>
+
+<div class="main-layout">
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <h2>🗺️ Nearby Food</h2>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Location ya food type search karo..." oninput="filterListings()"/>
+      </div>
+      <div class="filter-row">
+        <div class="filter-chip active" onclick="setFilter('all',this)">Sab</div>
+        <div class="filter-chip" onclick="setFilter('available',this)">🟢 Available</div>
+        <div class="filter-chip" onclick="setFilter('collected',this)">✅ Collected</div>
+      </div>
+    </div>
+    <div class="listings" id="listingsContainer">
+      <div class="loading">⏳ Listings load ho rahi hain...</div>
+    </div>
+  </div>
+
+  <div style="position:relative;flex:1">
+    <div id="map"></div>
+    <div class="detail-panel" id="detailPanel">
+      <button class="detail-close" onclick="closeDetail()">×</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contactModal">
+  <div class="modal">
+    <h3>📞 Contact Request Bhejo</h3>
+    <p>Shadi wale ko aapki request milegi aur vo aapko call karengi food collect karne ke liye.</p>
+    <div class="field"><label>Aapki NGO ka Naam *</label><input type="text" id="ngoName" placeholder="e.g. Asha Foundation"/></div>
+    <div class="field"><label>Contact Number *</label><input type="tel" id="ngoPhone" placeholder="e.g. 9876543210"/></div>
+    <div class="field"><label>Message (Optional)</label><textarea id="ngoMessage" placeholder="Kitni gadiyan bhej sakte ho, approximate time, etc..."></textarea></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-submit" onclick="sendRequest()">Request Bhejo 🤝</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SUPABASE_URL='https://xrhsajnkwpcyjgbcpfaa.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhyaHNham5rd3BjeWpnYmNwZmFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NTkyNjEsImV4cCI6MjA5NTUzNTI2MX0.oBIir3Mctxzh3Ib7oUaCsTzZeQ5moMs-x8qmyZNxXoc';
+
+let allListings=[];let currentFilter='all';let selectedListing=null;
+let map=L.map('map').setView([28.6139,77.2090],11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+
+function makeIcon(status){
+  const color=status==='available'?'#1A6B3C':status==='collected'?'#6B7280':'#DC2626';
+  return L.divIcon({html:`<div style="width:28px;height:28px;background:${color};border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:grid;place-items:center;font-size:12px">🍛</div>`,className:'',iconAnchor:[14,14]});
+}
+
+async function loadListings(){
+  try{
+    const r=await fetch(`${SUPABASE_URL}/rest/v1/food_listings?order=created_at.desc`,{headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`}});
+    allListings=await r.json();
+    renderListings();renderMarkers();
+  }catch(e){document.getElementById('listingsContainer').innerHTML='<div class="empty-state"><div class="ico">😕</div><p>Listings load nahi ho payi. Refresh karo.</p></div>';}
+}
+
+function getTimeLeft(expiry){
+  if(!expiry)return null;
+  const diff=new Date(expiry)-new Date();
+  if(diff<=0)return 'Expired';
+  const hrs=Math.floor(diff/3600000);const mins=Math.floor((diff%3600000)/60000);
+  return hrs>0?`${hrs}h ${mins}m left`:`${mins}m left`;
+}
+
+function renderListings(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const filtered=allListings.filter(l=>{
+    const matchFilter=currentFilter==='all'||l.status===currentFilter;
+    const matchSearch=!q||(l.title||'').toLowerCase().includes(q)||(l.location_name||'').toLowerCase().includes(q);
+    return matchFilter&&matchSearch;
+  });
+  const container=document.getElementById('listingsContainer');
+  if(!filtered.length){container.innerHTML='<div class="empty-state"><div class="ico">🍽️</div><p>Koi listing nahi mili.<br/>Filter change karo ya baad mein aao.</p></div>';return;}
+  container.innerHTML=filtered.map(l=>{
+    const tl=getTimeLeft(l.expiry_time);
+    const statusColor=l.status==='available'?'status-available':l.status==='collected'?'status-collected':'status-expired';
+    const dotColor=l.status==='available'?'dot-available':l.status==='collected'?'dot-collected':'dot-expired';
+    return `<div class="listing-card" onclick="selectListing(${l.id})" id="card-${l.id}">
+      <div class="status-badge ${statusColor}"><div class="status-dot ${dotColor}"></div>${l.status?.toUpperCase()||'UNKNOWN'}</div>
+      <h4>${l.title||'Food Available'}</h4>
+      <div class="loc">📍 ${l.location_name||'Location not set'}</div>
+      <div class="meta">
+        ${l.quantity?`<span class="meta-tag">🍽️ ${l.quantity}</span>`:''}
+        ${tl?`<span class="meta-tag">⏰ ${tl}</span>`:''}
+      </div>
+      ${tl&&tl!=='Expired'?`<div class="timer">${tl}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+let markers=[];
+function renderMarkers(){
+  markers.forEach(m=>m.remove());markers=[];
+  allListings.forEach(l=>{
+    if(!l.lat||!l.lon)return;
+    const m=L.marker([l.lat,l.lon],{icon:makeIcon(l.status)}).addTo(map);
+    m.bindPopup(`<strong>${l.title}</strong><br/>${l.location_name||''}<br/><small>${getTimeLeft(l.expiry_time)||''}</small>`);
+    m.on('click',()=>selectListing(l.id));
+    markers.push(m);
+  });
+  if(markers.length>0){
+    const group=L.featureGroup(markers);
+    map.fitBounds(group.getBounds().pad(0.2));
+  }
+}
+
+function selectListing(id){
+  selectedListing=allListings.find(l=>l.id===id);
+  if(!selectedListing)return;
+  document.querySelectorAll('.listing-card').forEach(c=>c.classList.remove('active'));
+  const card=document.getElementById(`card-${id}`);
+  if(card){card.classList.add('active');card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  if(selectedListing.lat&&selectedListing.lon)map.flyTo([selectedListing.lat,selectedListing.lon],14,{duration:1});
+  const tl=getTimeLeft(selectedListing.expiry_time);
+  document.getElementById('detailContent').innerHTML=`
+    <h3>${selectedListing.title||'Food Listing'}</h3>
+    <div class="dl">📍 ${selectedListing.location_name||'—'} &nbsp;·&nbsp; Posted by ${selectedListing.contact_name||'—'}</div>
+    <div class="detail-grid">
+      <div class="detail-box"><div class="val">${selectedListing.quantity||'—'}</div><div class="key">Quantity</div></div>
+      <div class="detail-box"><div class="val">${tl||'—'}</div><div class="key">Time Left</div></div>
+      <div class="detail-box"><div class="val">${selectedListing.status?.toUpperCase()||'—'}</div><div class="key">Status</div></div>
+    </div>
+    ${selectedListing.description?`<p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.7">${selectedListing.description}</p>`:''}
+    <a href="tel:${selectedListing.contact_phone||''}" class="contact-btn">📞 Call Karo: ${selectedListing.contact_phone||'—'}</a>
+    ${selectedListing.status==='available'?`<button class="request-btn" onclick="openModal()">🤝 Request Bhejo</button>`:''}
+  `;
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closeDetail(){document.getElementById('detailPanel').classList.remove('open');}
+function openModal(){document.getElementById('contactModal').classList.add('open');}
+function closeModal(){document.getElementById('contactModal').classList.remove('open');}
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');renderListings();}
+function filterListings(){renderListings();}
+
+async function sendRequest(){
+  const ngoName=document.getElementById('ngoName').value.trim();
+  const ngoPhone=document.getElementById('ngoPhone').value.trim();
+  const msg=document.getElementById('ngoMessage').value.trim();
+  if(!ngoName||!ngoPhone){alert('Naam aur phone number zaroori hai!');return;}
+  if(!selectedListing){closeModal();return;}
+  try{
+    await fetch(`${SUPABASE_URL}/rest/v1/contact_requests`,{
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Authorization':`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'},
+      body:JSON.stringify({listing_id:selectedListing.id,ngo_name:ngoName,ngo_phone:ngoPhone,message:msg,status:'pending'})
+    });
+    closeModal();
+    alert('✅ Request bhej di! Shadi wale jald hi contact karengi.');
+  }catch(e){alert('Error: '+e.message);}
+}
+
+// Try to center on user location
+navigator.geolocation?.getCurrentPosition(pos=>{
+  map.setView([pos.coords.latitude,pos.coords.longitude],12);
+},()=>{});
+
+loadListings();
+setInterval(loadListings,30000); // refresh every 30s
+</script>
+</body>
+</html>
